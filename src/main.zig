@@ -6,16 +6,18 @@ pub fn main() !void {
     var engine = matching_engine.MatchingEngine.init(allocator);
     defer engine.deinit();
 
-    try engine.addMarket("BTC", "USD");
+    const btc_usd = matching_engine.MarketId.init("BTC", "USD");
 
-    var maker_bid = try engine.placeLimitOrder("BTC", "USD", .buy, 100.25, 2.0);
-    defer maker_bid.deinit(allocator);
+    try engine.addMarket(btc_usd);
 
-    var maker_ask = try engine.placeLimitOrder("BTC", "USD", .sell, 101.00, 1.25);
-    defer maker_ask.deinit(allocator);
+    var maker_bid = try engine.placeLimitOrder(btc_usd, .buy, 100.25, 2.0);
+    defer maker_bid.deinit();
 
-    var taker_buy = try engine.placeLimitOrder("BTC", "USD", .buy, 101.00, 1.50);
-    defer taker_buy.deinit(allocator);
+    var maker_ask = try engine.placeLimitOrder(btc_usd, .sell, 101.00, 1.25);
+    defer maker_ask.deinit();
+
+    var taker_buy = try engine.placeLimitOrder(btc_usd, .buy, 101.00, 1.50);
+    defer taker_buy.deinit();
 
     std.debug.print("Placed resting bid #{d}, remaining {d:.5}\n", .{
         maker_bid.order_id,
@@ -43,7 +45,7 @@ pub fn main() !void {
         );
     }
 
-    if (try engine.bestBid("BTC", "USD")) |best_bid| {
+    if (try engine.bestBid(btc_usd)) |best_bid| {
         std.debug.print(
             "Best bid: {d:.5} ({d} order(s), {d:.5} total)\n",
             .{
@@ -54,7 +56,7 @@ pub fn main() !void {
         );
     }
 
-    if (try engine.bestAsk("BTC", "USD")) |best_ask| {
+    if (try engine.bestAsk(btc_usd)) |best_ask| {
         std.debug.print(
             "Best ask: {d:.5} ({d} order(s), {d:.5} total)\n",
             .{
